@@ -1,0 +1,375 @@
+[
+ {
+  "action": "publish-installer",
+  "data": {
+   "item_id": "fast-beta",
+   "market": "eastern-grid",
+   "revision": 1,
+   "capacity": 1,
+   "spec": {
+    "postcode_prefixes": [
+     "ln",
+     "ln5"
+    ],
+    "certifications": [
+     "heat-qualified"
+    ],
+    "systems": [
+     "air-source"
+    ],
+    "available": [
+     "2026-12-03T10:00:00Z",
+     "2026-12-20T10:00:00Z"
+    ],
+    "minimum_kw": 3,
+    "maximum_kw": 18,
+    "lead_days": 1,
+    "last_capacity_update": "2026-12-03T10:00:00Z",
+    "quote_floor": 0
+   }
+  },
+  "expect": {
+   "revision": 1,
+   "changed": true
+  }
+ },
+ {
+  "action": "publish-installer",
+  "data": {
+   "item_id": "wide-alpha",
+   "market": "eastern-grid",
+   "revision": 1,
+   "capacity": 2,
+   "spec": {
+    "postcode_prefixes": [
+     "ln"
+    ],
+    "certifications": [
+     "heat-qualified"
+    ],
+    "systems": [
+     "air-source"
+    ],
+    "available": [
+     "2026-12-03T10:00:00Z",
+     "2026-12-20T10:00:00Z"
+    ],
+    "minimum_kw": 3,
+    "maximum_kw": 18,
+    "lead_days": 1,
+    "last_capacity_update": "2026-12-03T10:00:00Z",
+    "quote_floor": 0
+   }
+  },
+  "expect": {
+   "revision": 1
+  }
+ },
+ {
+  "action": "publish-lead",
+  "data": {
+   "request_id": "lead-own",
+   "revision": 1,
+   "audience": "energy-advice-desk",
+   "market": "eastern-grid",
+   "valid_from": "2026-12-03T09:59:00Z",
+   "valid_until": "2026-12-04T10:00:00Z",
+   "units": 1,
+   "criteria": {
+    "postcode": "ln57zy",
+    "required_certificates": [
+     "heat-qualified"
+    ],
+    "system": "air-source",
+    "power_kw": 10,
+    "deadline": "2026-12-20T10:00:00Z",
+    "budget": 7000,
+    "allow_stale_capacity": "no"
+   }
+  },
+  "expect": {
+   "revision": 1,
+   "status": "open"
+  }
+ },
+ {
+  "action": "publish-lead",
+  "data": {
+   "request_id": "lead-a",
+   "revision": 1,
+   "audience": "energy-advice-desk",
+   "market": "eastern-grid",
+   "valid_from": "2026-12-03T09:59:00Z",
+   "valid_until": "2026-12-04T10:00:00Z",
+   "units": 2,
+   "criteria": {
+    "postcode": "ln57zy",
+    "required_certificates": [
+     "heat-qualified"
+    ],
+    "system": "air-source",
+    "power_kw": 10,
+    "deadline": "2026-12-20T10:00:00Z",
+    "budget": 7000,
+    "allow_stale_capacity": "no"
+   }
+  },
+  "expect": {
+   "revision": 1,
+   "status": "open"
+  }
+ },
+ {
+  "action": "publish-lead",
+  "data": {
+   "request_id": "lead-b",
+   "revision": 1,
+   "audience": "energy-advice-desk",
+   "market": "eastern-grid",
+   "valid_from": "2026-12-03T09:59:00Z",
+   "valid_until": "2026-12-04T10:00:00Z",
+   "units": 1,
+   "criteria": {
+    "postcode": "ln57zy",
+    "required_certificates": [
+     "heat-qualified"
+    ],
+    "system": "air-source",
+    "power_kw": 10,
+    "deadline": "2026-12-20T10:00:00Z",
+    "budget": 7000,
+    "allow_stale_capacity": "no"
+   }
+  },
+  "expect": {
+   "revision": 1,
+   "status": "open"
+  }
+ },
+ {
+  "action": "route-referral",
+  "data": {
+   "audience": "energy-advice-desk",
+   "decision_id": "own-list",
+   "request_id": "lead-own",
+   "as_of": "2026-12-03T10:00:00Z"
+  },
+  "expect": {
+   "item_ids": [
+    "fast-beta",
+    "wide-alpha"
+   ]
+  }
+ },
+ {
+  "action": "hold-survey",
+  "data": {
+   "audience": "energy-advice-desk",
+   "decision_id": "own-list",
+   "request_id": "lead-own",
+   "commitment_id": "own-hold",
+   "item_id": "fast-beta",
+   "as_of": "2026-12-03T10:00:00Z"
+  },
+  "expect": {
+   "state": "held",
+   "item_id": "fast-beta",
+   "units": 1
+  }
+ },
+ {
+  "action": "schedule-survey-batch",
+  "data": {
+   "audience": "energy-advice-desk",
+   "batch_id": "morning-batch",
+   "as_of": "2026-12-03T10:00:30Z",
+   "request_ids": [
+    "lead-a",
+    "lead-own"
+   ]
+  },
+  "expect": {
+   "households": 2,
+   "plan_id": "plan-1",
+   "exclusions": {}
+  }
+ },
+ {
+  "action": "schedule-survey-batch",
+  "data": {
+   "audience": "energy-advice-desk",
+   "batch_id": "overflow-batch",
+   "as_of": "2026-12-03T10:00:40Z",
+   "request_ids": [
+    "lead-a",
+    "lead-b",
+    "lead-own"
+   ]
+  },
+  "expect": {
+   "households": 2,
+   "exclusions": {
+    "capacity": 1
+   },
+   "unplaced": [
+    {
+     "request_id": "lead-b",
+     "reason": "capacity"
+    }
+   ]
+  }
+ },
+ {
+  "action": "adopt-survey-batch",
+  "data": {
+   "audience": "energy-advice-desk",
+   "adoption_id": "morning-adopt",
+   "batch_id": "morning-batch",
+   "plan_id": "plan-1",
+   "as_of": "2026-12-03T10:01:00Z"
+  },
+  "expect": {
+   "state": "adopted",
+   "households": 2,
+   "moved": 1,
+   "kept": 1
+  }
+ },
+ {
+  "action": "household-schedule",
+  "data": {
+   "audience": "energy-advice-desk",
+   "batch_id": "morning-batch",
+   "as_of": "2026-12-03T10:01:10Z"
+  },
+  "expect": {
+   "at": 1796292070
+  }
+ },
+ {
+  "action": "survey-adoption",
+  "data": {
+   "audience": "energy-advice-desk",
+   "adoption_id": "morning-adopt"
+  },
+  "expect": {
+   "state": "adopted",
+   "plan_id": "plan-1",
+   "moved": 1,
+   "kept": 1
+  }
+ },
+ {
+  "action": "survey-batch",
+  "data": {
+   "audience": "energy-advice-desk",
+   "batch_id": "morning-batch",
+   "plan_id": "plan-2"
+  },
+  "expect": {
+   "plan_id": "plan-2",
+   "households": 1,
+   "total_score": 86
+  }
+ },
+ {
+  "action": "publish-installer",
+  "data": {
+   "item_id": "slow-gamma",
+   "market": "eastern-grid",
+   "revision": 1,
+   "capacity": 1,
+   "spec": {
+    "postcode_prefixes": [
+     "ln",
+     "ln5"
+    ],
+    "certifications": [
+     "heat-qualified"
+    ],
+    "systems": [
+     "air-source"
+    ],
+    "available": [
+     "2026-12-03T10:00:00Z",
+     "2026-12-20T10:00:00Z"
+    ],
+    "minimum_kw": 3,
+    "maximum_kw": 18,
+    "lead_days": 5,
+    "last_capacity_update": "2026-12-03T10:00:00Z",
+    "quote_floor": 0
+   }
+  },
+  "expect": {
+   "revision": 1
+  }
+ },
+ {
+  "action": "reassign-survey",
+  "data": {
+   "audience": "energy-advice-desk",
+   "reassignment_id": "late-swap",
+   "commitment_id": "own-hold",
+   "item_id": "slow-gamma",
+   "as_of": "2026-12-03T10:01:20Z"
+  },
+  "expect": {
+   "error": {
+    "code": "promise_later",
+    "message": "A reassigned survey cannot be later than the original appointment",
+    "details": {
+     "promise_survey_at": 1796378400,
+     "offered_survey_at": 1796724080
+    }
+   }
+  },
+  "error": 409
+ },
+ {
+  "action": "reassignment-receipt",
+  "data": {
+   "audience": "energy-advice-desk",
+   "reassignment_id": "late-swap"
+  },
+  "expect": {
+   "error": {
+    "code": "unknown_reassignment",
+    "message": "No survey reassignment for the current audience"
+   }
+  },
+  "error": 404
+ },
+ {
+  "action": "adopt-survey-batch",
+  "data": {
+   "audience": "energy-advice-desk",
+   "adoption_id": "morning-adopt",
+   "batch_id": "morning-batch",
+   "plan_id": "plan-2",
+   "as_of": "2026-12-03T10:01:30Z"
+  },
+  "expect": {
+   "error": {
+    "code": "adoption_conflict",
+    "message": "Adoption identifiers cannot be reassigned"
+   }
+  },
+  "error": 409
+ },
+ {
+  "action": "household-schedule",
+  "data": {
+   "audience": "energy-advice-desk",
+   "as_of": "2026-12-03T10:02:00Z",
+   "request_ids": [
+    "lead-a",
+    "lead-b",
+    "lead-own"
+   ]
+  },
+  "expect": {
+   "at": 1796292120
+  }
+ }
+]

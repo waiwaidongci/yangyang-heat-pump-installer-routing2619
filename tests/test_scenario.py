@@ -23,6 +23,15 @@ class OperatorScenario(unittest.TestCase):
         self.assertTrue(app.recent_actions())
         self.assertTrue(all(step.action in ACTIONS for step in steps))
 
+    def test_batch_scenario_replays_including_rejections(self):
+        from service.domain.workflow import REPLAY_ACTIONS
+
+        app = Application(self.path, configure, ACTIONS, REPLAY_ACTIONS)
+        steps = load_steps("fixtures/batches.json")
+        results = play(app, steps)
+        self.assertEqual(results["passed"], len(steps))
+        self.assertTrue(any(step.error for step in steps))
+
     def test_cli_returns_json_even_for_action_errors(self):
         first_step = load_steps("fixtures/demo.json")[0]
         completed = subprocess.run(

@@ -38,3 +38,49 @@ Content-Type: application/json
   "revision": 1,
   "capacity": 2
 }
+
+### Batch survey scheduling: two households, one instalment each
+
+POST {{base}}/v1/actions/schedule-survey-batch
+Content-Type: application/json
+
+{
+  "audience": "energy-advice-desk",
+  "batch_id": "morning-batch",
+  "as_of": "2026-12-03T10:00:30Z",
+  "request_ids": ["lead-a", "lead-own"]
+}
+
+### Adopt the leading plan (stable adoption_id for retries)
+
+POST {{base}}/v1/actions/adopt-survey-batch
+Content-Type: application/json
+Idempotency-Key: morning-adopt
+
+{
+  "audience": "energy-advice-desk",
+  "adoption_id": "morning-adopt",
+  "batch_id": "morning-batch",
+  "plan_id": "plan-1",
+  "as_of": "2026-12-03T10:01:00Z"
+}
+
+### Read each household's current arrangement back
+
+POST {{base}}/v1/actions/household-schedule
+Content-Type: application/json
+
+{"audience": "energy-advice-desk", "batch_id": "morning-batch", "as_of": "2026-12-03T10:01:10Z"}
+
+### Reassign one held (not confirmed) reservation
+
+POST {{base}}/v1/actions/reassign-survey
+Content-Type: application/json
+
+{
+  "audience": "energy-advice-desk",
+  "reassignment_id": "reassign-1",
+  "commitment_id": "own-hold",
+  "item_id": "fast-beta",
+  "as_of": "2026-12-03T10:01:20Z"
+}
